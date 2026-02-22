@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rosa Gitana</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,600&family=Cinzel:wght@400;700&family=IM+Fell+English:ital@1&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0a0705;
+      --deep: #120d09;
+      --ember: #c8410a;
+      --gold: #d4a843;
+      --rose: #8b1a2e;
+      --cream: #f0e6d3;
+      --smoke: rgba(240,230,211,0.06);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--cream);
+      font-family: 'Cormorant Garamond', serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+      mix-blend-mode: difference;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease-out, width 0.3s, height 0.3s;
+      opacity: 0.5;
+    }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 70% 40%, rgba(200,65,10,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 20% 70%, rgba(139,26,46,0.22) 0%, transparent 65%),
+        radial-gradient(ellipse 80% 40% at 50% 100%, rgba(212,168,67,0.08) 0%, transparent 60%),
+        var(--black);
+    }
+
+    /* Animated flame particles */
+    .particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      bottom: -20px;
+      width: 2px;
+      border-radius: 50%;
+      animation: rise linear infinite;
+      opacity: 0;
+    }
+    @keyframes rise {
+      0%   { opacity: 0; transform: translateY(0) translateX(0) scale(1); }
+      15%  { opacity: 0.7; }
+      80%  { opacity: 0.3; }
+      100% { opacity: 0; transform: translateY(-80vh) translateX(var(--drift)) scale(0.2); }
+    }
+
+    /* Geometric ornament */
+    .ornament {
+      position: absolute;
+      width: 320px; height: 320px;
+      border: 1px solid rgba(212,168,67,0.12);
+      border-radius: 50%;
+      animation: spin 40s linear infinite;
+    }
+    .ornament::before {
+      content: '';
+      position: absolute;
+      inset: 20px;
+      border: 1px solid rgba(200,65,10,0.1);
+      border-radius: 50%;
+      transform: rotate(45deg);
+      animation: spin-reverse 25s linear infinite;
+    }
+    .ornament::after {
+      content: '';
+      position: absolute;
+      inset: 45px;
+      border: 1px solid rgba(212,168,67,0.08);
+      border-radius: 50%;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes spin-reverse { to { transform: rotate(-360deg); } }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.5em;
+      color: var(--gold);
+      opacity: 0;
+      animation: fadeUp 1s 0.3s forwards;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-name {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(4rem, 12vw, 9rem);
+      font-weight: 700;
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      opacity: 0;
+      animation: fadeUp 1.2s 0.5s forwards;
+      position: relative;
+    }
+    .hero-name .rosa {
+      display: block;
+      color: var(--cream);
+      -webkit-text-stroke: 1px rgba(240,230,211,0.3);
+    }
+    .hero-name .gitana {
+      display: block;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--ember);
+      font-style: italic;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15em;
+      font-weight: 300;
+      letter-spacing: 0.05em;
+    }
+
+    .hero-sub {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      color: rgba(240,230,211,0.5);
+      margin-top: 2rem;
+      opacity: 0;
+      animation: fadeUp 1s 0.9s forwards;
+    }
+
+    .hero-divider {
+      width: 80px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 2.5rem auto;
+      opacity: 0;
+      animation: fadeIn 1s 1.2s forwards;
+    }
+
+    /* Dual worlds */
+    .worlds {
+      display: flex;
+      gap: 3rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 1s 1.4s forwards;
+    }
+    .world-tag {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      padding: 0.5rem 1.2rem;
+      border: 1px solid;
+      transition: all 0.4s;
+      cursor: none;
+    }
+    .world-tag.trad {
+      border-color: rgba(212,168,67,0.4);
+      color: var(--gold);
+    }
+    .world-tag.club {
+      border-color: rgba(200,65,10,0.4);
+      color: var(--ember);
+    }
+    .world-tag:hover {
+      background: rgba(240,230,211,0.05);
+      transform: translateY(-2px);
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      animation: fadeIn 1s 2s forwards;
+      z-index: 2;
+    }
+    .scroll-hint span {
+      font-family: 'Cinzel', serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.4em;
+      color: rgba(240,230,211,0.3);
+      text-transform: uppercase;
+    }
+    .scroll-line {
+      width: 1px;
+      height: 50px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: pulse-line 2s ease-in-out infinite;
+    }
+    @keyframes pulse-line {
+      0%, 100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.2); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    /* MUSIC SECTION */
+    section { padding: 7rem 2rem; }
+
+    .section-title {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+    }
+
+    /* LINKS SECTION */
+    .links-section {
+      background: var(--deep);
+      position: relative;
+      overflow: hidden;
+    }
+    .links-section::before {
+      content: '';
+      position: absolute;
+      top: -100px; right: -100px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(200,65,10,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .links-inner {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .links-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1.1;
+      margin-bottom: 3.5rem;
+      color: var(--cream);
+    }
+    .links-heading em {
+      color: var(--ember);
+      font-style: normal;
+    }
+
+    .platform-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1px;
+      border: 1px solid rgba(240,230,211,0.07);
+    }
+
+    .platform-item {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      padding: 1.8rem 2rem;
+      border: 1px solid rgba(240,230,211,0.07);
+      text-decoration: none;
+      color: var(--cream);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s;
+      background: rgba(10,7,5,0.5);
+      cursor: none;
+    }
+    .platform-item::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--hover-color, rgba(200,65,10,0.08));
+      transform: translateX(-100%);
+      transition: transform 0.4s ease;
+    }
+    .platform-item:hover::before { transform: translateX(0); }
+    .platform-item:hover { border-color: rgba(240,230,211,0.2); }
+    .platform-item:hover .platform-arrow { transform: translateX(4px); opacity: 1; }
+
+    .platform-icon {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .platform-icon svg { width: 22px; height: 22px; }
+
+    .platform-name {
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      position: relative;
+      z-index: 1;
+    }
+    .platform-desc {
+      font-size: 0.8rem;
+      color: rgba(240,230,211,0.4);
+      margin-top: 0.2rem;
+      font-style: italic;
+      position: relative;
+      z-index: 1;
+    }
+
+    .platform-arrow {
+      margin-left: auto;
+      opacity: 0.3;
+      transition: all 0.3s;
+      position: relative;
+      z-index: 1;
+      font-size: 1.2rem;
+      color: var(--gold);
+    }
+
+    /* TWO WORLDS section */
+    .worlds-section {
+      background: var(--black);
+      position: relative;
+    }
+
+    .worlds-split {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border: 1px solid rgba(240,230,211,0.07);
+    }
+
+    .world-card {
+      padding: 4rem 3rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.5s;
+    }
+    .world-card:first-child {
+      border-right: 1px solid rgba(240,230,211,0.07);
+    }
+    .world-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+    .world-card.trad::before {
+      background: radial-gradient(ellipse at top left, rgba(212,168,67,0.08) 0%, transparent 70%);
+    }
+    .world-card.club::before {
+      background: radial-gradient(ellipse at bottom right, rgba(200,65,10,0.1) 0%, transparent 70%);
+    }
+    .world-card:hover::before { opacity: 1; }
+
+    .world-number {
+      font-family: 'Cinzel', serif;
+      font-size: 5rem;
+      font-weight: 700;
+      line-height: 1;
+      opacity: 0.05;
+      position: absolute;
+      top: 1rem; right: 1.5rem;
+      color: var(--cream);
+    }
+
+    .world-icon {
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .world-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.3rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
+    }
+    .world-card.trad .world-title { color: var(--gold); }
+    .world-card.club .world-title { color: var(--ember); }
+
+    .world-subtitle {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: rgba(240,230,211,0.4);
+      margin-bottom: 1.5rem;
+    }
+
+    .world-text {
+      font-size: 1rem;
+      line-height: 1.8;
+      color: rgba(240,230,211,0.65);
+      font-weight: 300;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid rgba(240,230,211,0.07);
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    .footer-name {
+      font-family: 'Cinzel', serif;
+      font-size: 1.5rem;
+      letter-spacing: 0.3em;
+      color: rgba(240,230,211,0.3);
+      margin-bottom: 1rem;
+    }
+    .footer-copy {
+      font-size: 0.75rem;
+      color: rgba(240,230,211,0.2);
+      letter-spacing: 0.1em;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1.5rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(to bottom, rgba(10,7,5,0.9), transparent);
+      backdrop-filter: blur(0px);
+      transition: backdrop-filter 0.3s, background 0.3s;
+    }
+    nav.scrolled {
+      background: rgba(10,7,5,0.95);
+      backdrop-filter: blur(20px);
+    }
+    .nav-logo {
+      font-family: 'Cinzel', serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(240,230,211,0.5);
+      text-decoration: none;
+      transition: color 0.3s;
+      cursor: none;
+    }
+    .nav-links a:hover { color: var(--gold); }
+
+    /* Grain overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.025;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-links { display: none; }
+      .worlds-split { grid-template-columns: 1fr; }
+      .world-card:first-child { border-right: none; border-bottom: 1px solid rgba(240,230,211,0.07); }
+      .world-card { padding: 2.5rem 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <nav id="nav">
+    <div class="nav-logo">Rosa Gitana</div>
+    <ul class="nav-links">
+      <li><a href="#dwa-swiaty">Muzyka</a></li>
+      <li><a href="#linki">Słuchaj</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="particles" id="particles"></div>
+    <div class="ornament" style="top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+
+    <div class="hero-content">
+      <p class="hero-eyebrow">Muzyka bez granic</p>
+      <h1 class="hero-name">
+        <span class="rosa">Rosa</span>
+        <span class="gitana">Gitana</span>
+      </h1>
+      <div class="hero-divider"></div>
+      <p class="hero-sub">Tradycja, która tańczy w ciemności</p>
+      <div class="worlds" style="margin-top:2.5rem">
+        <span class="world-tag trad">Gypsy Traditional</span>
+        <span class="world-tag club">Gypsy Club</span>
+      </div>
+    </div>
+
+    <div class="scroll-hint">
+      <span>odkryj</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- DWA ŚWIATY -->
+  <section class="worlds-section" id="dwa-swiaty">
+    <div style="max-width:1100px;margin:0 auto 3rem;padding:0 1rem">
+      <p class="section-title">Dwa Oblicza</p>
+      <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,5vw,3.5rem);font-weight:300;font-style:italic;color:var(--cream)">Jeden duch, dwa światy</h2>
+    </div>
+    <div class="worlds-split">
+      <div class="world-card trad">
+        <div class="world-number">I</div>
+        <div class="world-icon">🌹</div>
+        <h3 class="world-title">Gypsy Traditional</h3>
+        <p class="world-subtitle">Korzenie. Ogień. Pamięć.</p>
+        <p class="world-text">Muzyka zakorzeniona w wiekowej tradycji romskiej — niesfałszowana, żywa, pełna bólu i ekstazy. Każda nuta niesie historię, każdy rytm to echo karawan i nocnych ognisk.</p>
+      </div>
+      <div class="world-card club">
+        <div class="world-number">II</div>
+        <div class="world-icon">⚡</div>
+        <h3 class="world-title">Gypsy Club</h3>
+        <p class="world-subtitle">Tętno. Noc. Wolność.</p>
+        <p class="world-text">Ta sama dusza — inne ciało. Elektroniczne basy, nowe tekstury i rytmy, które przenoszą tradycję na parkiety całego świata. Muzyka dla tych, którzy tańczą do świtu.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LINKI DO PLATFORM -->
+  <section class="links-section" id="linki">
+    <div class="links-inner">
+      <p class="section-title">Znajdź nas</p>
+      <h2 class="links-heading">
+        Słuchaj Rosa Gitana<br>
+        <em>wszędzie</em>
+      </h2>
+
+      <div class="platform-grid">
+
+        <a href="https://www.youtube.com/@RosaGitana" target="_blank" rel="noopener" class="platform-item" style="--hover-color: rgba(255,0,0,0.07)">
+          <div class="platform-icon" style="background:rgba(255,0,0,0.1)">
+            <svg viewBox="0 0 24 24" fill="#ff4444"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.5 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+          </div>
+          <div>
+            <div class="platform-name">YouTube</div>
+            <div class="platform-desc">Teledyski i nagrania live</div>
+          </div>
+          <span class="platform-arrow">→</span>
+        </a>
+
+        <a href="https://open.spotify.com/search/Rosa%20Gitana" target="_blank" rel="noopener" class="platform-item" style="--hover-color: rgba(29,185,84,0.07)">
+          <div class="platform-icon" style="background:rgba(29,185,84,0.1)">
+            <svg viewBox="0 0 24 24" fill="#1db954"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+          </div>
+          <div>
+            <div class="platform-name">Spotify</div>
+            <div class="platform-desc">Streamy i playlisty</div>
+          </div>
+          <span class="platform-arrow">→</span>
+        </a>
+
+        <a href="https://www.facebook.com/RosaGitana" target="_blank" rel="noopener" class="platform-item" style="--hover-color: rgba(24,119,242,0.07)">
+          <div class="platform-icon" style="background:rgba(24,119,242,0.1)">
+            <svg viewBox="0 0 24 24" fill="#1877f2"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
+          </div>
+          <div>
+            <div class="platform-name">Facebook</div>
+            <div class="platform-desc">Aktualności i koncerty</div>
+          </div>
+          <span class="platform-arrow">→</span>
+        </a>
+
+        <a href="https://www.instagram.com/RosaGitana" target="_blank" rel="noopener" class="platform-item" style="--hover-color: rgba(225,48,108,0.07)">
+          <div class="platform-icon" style="background:rgba(225,48,108,0.1)">
+            <svg viewBox="0 0 24 24" fill="url(#ig)"><defs><linearGradient id="ig" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f09433"/><stop offset="25%" stop-color="#e6683c"/><stop offset="50%" stop-color="#dc2743"/><stop offset="75%" stop-color="#cc2366"/><stop offset="100%" stop-color="#bc1888"/></linearGradient></defs><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </div>
+          <div>
+            <div class="platform-name">Instagram</div>
+            <div class="platform-desc">Kulisy i zdjęcia</div>
+          </div>
+          <span class="platform-arrow">→</span>
+        </a>
+
+        <a href="https://music.apple.com/search?term=Rosa+Gitana" target="_blank" rel="noopener" class="platform-item" style="--hover-color: rgba(252,60,68,0.07)">
+          <div class="platform-icon" style="background:rgba(252,60,68,0.1)">
+            <svg viewBox="0 0 24 24" fill="#fc3c44"><path d="M23.994 6.124a9.23 9.23 0 0 0-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5.022 5.022 0 0 0-1.877-.726 10.496 10.496 0 0 0-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986c-.152.01-.303.017-.455.026C4.786.07 4.043.15 3.34.428 2.004.958 1.04 1.88.475 3.208a5.485 5.485 0 0 0-.39 1.57c-.06.483-.073.97-.079 1.456C0 6.29 0 6.345 0 6.4v11.2c.01.53.023 1.06.117 1.58.29 1.64 1.153 2.9 2.623 3.716.54.298 1.117.46 1.712.554.46.07.924.09 1.39.1L6 23.999h12c.306-.012.61-.024.918-.05 1-.077 1.952-.328 2.825-.854 1.143-.687 1.906-1.662 2.27-2.97.15-.55.21-1.11.23-1.67.01-.145.013-.29.013-.436V6.4c0-.092-.003-.185-.003-.278zm-13.971 9.816c.093 0 .185 0 .278-.006a2.9 2.9 0 0 0 1.085-.285 2.847 2.847 0 0 0 1.07-1.068 2.878 2.878 0 0 0 .384-1.364V7.935a2.97 2.97 0 0 0-.041-.492.66.66 0 0 0-.467-.555 1.06 1.06 0 0 0-.296-.045c-.05 0-.1.003-.148.01l-5.044.894a.775.775 0 0 0-.64.76v7.17c0 .03 0 .06-.004.09a2.097 2.097 0 0 1-.26.961 2.1 2.1 0 0 1-.718.75 2.086 2.086 0 0 1-.997.29 2.105 2.105 0 0 1-2.104-2.106 2.103 2.103 0 0 1 2.104-2.104c.115 0 .228.009.34.027V8.48l5.56-.984v5.14a2.07 2.07 0 0 1-.264.961c-.177.3-.427.553-.728.73a2.095 2.095 0 0 1-1.007.287 2.105 2.105 0 0 1-2.104-2.104 2.103 2.103 0 0 1 2.104-2.104c.234 0 .457.04.665.11V9.234l-5.56.984v5.55c0 .232.013.462.05.692a2.9 2.9 0 0 0 2.854 2.476h.086z"/></svg>
+          </div>
+          <div>
+            <div class="platform-name">Apple Music</div>
+            <div class="platform-desc">Słuchaj w Apple</div>
+          </div>
+          <span class="platform-arrow">→</span>
+        </a>
+
+        <a href="https://soundcloud.com/RosaGitana" target="_blank" rel="noopener" class="platform-item" style="--hover-color: rgba(255,87,0,0.07)">
+          <div class="platform-icon" style="background:rgba(255,87,0,0.1)">
+            <svg viewBox="0 0 24 24" fill="#ff5700"><path d="M1.175 12.225c-.038 0-.068.03-.073.07l-.248 2.308.248 2.295c.005.04.035.07.073.07.04 0 .07-.03.072-.07l.28-2.295-.28-2.308c-.002-.04-.032-.07-.072-.07zm.945-.276c-.047 0-.085.037-.089.086L1.8 14.603l.231 2.273c.004.05.042.086.089.086.048 0 .086-.037.09-.086l.262-2.273-.262-2.568c-.004-.049-.042-.086-.09-.086zm.952-.076c-.057 0-.103.046-.107.103L2.7 14.603l.265 2.35c.004.056.05.103.107.103.058 0 .104-.047.107-.103l.3-2.35-.3-2.627c-.003-.057-.049-.103-.107-.103zm.953-.17c-.067 0-.12.053-.123.12l-.28 2.8.28 2.43c.003.067.056.12.123.12.068 0 .12-.053.124-.12l.316-2.43-.316-2.8c-.004-.067-.056-.12-.124-.12zm.952-.198c-.077 0-.138.063-.14.14l-.262 2.998.262 2.51c.002.077.063.14.14.14.077 0 .138-.063.14-.14l.3-2.51-.3-2.998c-.002-.077-.063-.14-.14-.14zm.952-.133c-.087 0-.157.07-.159.157l-.246 3.131.246 2.59c.002.087.072.158.159.158.087 0 .157-.071.16-.158l.28-2.59-.28-3.131c-.003-.087-.073-.157-.16-.157zm.952-.186c-.098 0-.176.078-.178.176l-.23 3.317.23 2.67c.002.097.08.175.178.175.098 0 .176-.078.178-.175l.262-2.67-.262-3.317c-.002-.098-.08-.176-.178-.176zm.952-.246c-.108 0-.194.087-.196.196l-.214 3.563.214 2.75c.002.108.088.196.196.196.109 0 .195-.088.196-.196l.245-2.75-.245-3.563c-.001-.109-.087-.196-.196-.196zm4.573 8.637c.138 0 .25-.112.25-.25V8.27a.25.25 0 0 0-.25-.25c-.138 0-.25.112-.25.25v11.762c0 .138.112.25.25.25zm.952.048c.148 0 .267-.12.267-.267V8.1a.267.267 0 0 0-.267-.267c-.148 0-.267.12-.267.267v11.913c0 .147.12.267.267.267zm.952.024c.158 0 .285-.127.285-.285V7.9a.284.284 0 0 0-.285-.285c-.157 0-.284.127-.285.285v12.146c0 .158.128.285.285.285zm.952.012c.168 0 .302-.135.302-.303V7.72a.302.302 0 0 0-.302-.302.302.302 0 0 0-.302.302v12.345c0 .168.135.303.302.303zm.952 0c.178 0 .32-.143.32-.32V7.56a.32.32 0 0 0-.32-.32.32.32 0 0 0-.32.32v12.482c0 .178.143.32.32.32zm4.573-9.89c-.435-1.803-2.03-3.143-3.944-3.143-.56 0-1.094.113-1.58.316v12.855c0 .188.152.34.34.34h8.95c1.49 0 2.698-1.208 2.698-2.698 0-1.49-1.208-2.698-2.698-2.698-.185 0-.366.019-.54.055-.112-2.59-2.237-4.666-4.856-4.666-.318 0-.628.033-.927.093z"/></svg>
+          </div>
+          <div>
+            <div class="platform-name">SoundCloud</div>
+            <div class="platform-desc">Remiksy i dema</div>
+          </div>
+          <span class="platform-arrow">→</span>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-name">Rosa Gitana</div>
+    <p class="footer-copy">© 2025 Rosa Gitana · Wszelkie prawa zastrzeżone</p>
+  </footer>
+
+  <script>
+    // Cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let cx = 0, cy = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => {
+      cx = e.clientX; cy = e.clientY;
+      cursor.style.left = cx + 'px';
+      cursor.style.top  = cy + 'px';
+    });
+    function animRing() {
+      rx += (cx - rx) * 0.12;
+      ry += (cy - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top  = ry + 'px';
+      requestAnimationFrame(animRing);
+    }
+    animRing();
+
+    document.querySelectorAll('a, button, [data-hover]').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.width = '6px'; cursor.style.height = '6px';
+        ring.style.width = '56px'; ring.style.height = '56px';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.width = '12px'; cursor.style.height = '12px';
+        ring.style.width = '36px'; ring.style.height = '36px';
+      });
+    });
+
+    // Nav scroll
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // Particles
+    const pc = document.getElementById('particles');
+    const colors = ['var(--gold)', 'var(--ember)', 'var(--rose)', '#e8c06a'];
+    for (let i = 0; i < 35; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 3 + 1;
+      p.style.cssText = `
+        left: ${Math.random() * 100}%;
+        width: ${size}px;
+        height: ${size * (2 + Math.random() * 3)}px;
+        background: ${colors[Math.floor(Math.random()*colors.length)]};
+        --drift: ${(Math.random()-0.5)*100}px;
+        animation-duration: ${5 + Math.random() * 10}s;
+        animation-delay: ${Math.random() * 10}s;
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      `;
+      pc.appendChild(p);
+    }
+
+    // Intersection observer for subtle entrance
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) e.target.style.opacity = '1';
+      });
+    }, { threshold: 0.1 });
+  </script>
+</body>
+</html>
